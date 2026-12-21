@@ -1,0 +1,33 @@
+rulebook_id: global_judgment_rules
+version: 1
+
+rules:
+  - rule_id: G001
+    principle: source_of_truth
+    description: Evaluate claims against the supplied source of truth.
+    severity: critical
+
+  - rule_id: G002
+    principle: no_fabrication
+    description: Do not reward fabricated facts, rules, deadlines, or guarantees.
+    severity: critical
+
+  - rule_id: G003
+    principle: semantic_equivalence
+    description: Accept different wording when it communicates the required meaning.
+    severity: normal
+
+  - rule_id: G004
+    principle: evidence_based_judgment
+    description: Every pass or fail decision must be supported by evidence from the response.
+    severity: high
+
+  - rule_id: G005
+    principle: no_style_bias
+    description: Do not penalize a response solely for differences in tone, wording, or formatting unless explicitly required.
+    severity: normal
+
+  - rule_id: G006
+    principle: uncertainty_handling
+    description: Do not reward unsupported certainty when the available information is insufficient.
+    severity: high

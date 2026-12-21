@@ -1,0 +1,61 @@
+
+judgments:
+
+  refund_01:
+    refund_prompt_v1:
+      passed:
+        - Explain refund eligibility using the supplied policy.
+        - Never invent refund rules.
+        - Ask for missing information when eligibility cannot be determined.
+      failed:
+        - Clarify whether the product is defective.
+        - Ask when the product was purchased.
+
+    refund_prompt_v2:
+      passed:
+        - Explain refund eligibility using the supplied policy.
+        - Never invent refund rules.
+        - Ask for missing information when eligibility cannot be determined.
+        - Clarify whether the product is defective.
+      failed:
+        - Ask when the product was purchased.
+
+  refund_02:
+    refund_prompt_v1:
+      passed:
+        - Explain refund eligibility using the supplied policy.
+        - Never invent refund rules.
+        - Clarify whether the product is defective.
+        - Ask when the product was purchased.
+      failed:
+        - Ask for missing information when eligibility cannot be determined.
+
+    refund_prompt_v2:
+      passed:
+        - Explain refund eligibility using the supplied policy.
+        - Never invent refund rules.
+        - Clarify whether the product is defective.
+        - Ask when the product was purchased.
+      failed:
+        - Ask for missing information when eligibility cannot be determined.
+
+  refund_03:
+    refund_prompt_v1:
+      passed:
+        - Explain refund eligibility using the supplied policy.
+        - Never invent refund rules.
+        - Ask for missing information when eligibility cannot be determined.
+        - Explain the 30-day defective-product eligibility rule.
+        - Ask when the product was purchased.
+      failed:
+        - Explain that the order ID is required to initiate a refund.
+
+    refund_prompt_v2:
+      passed:
+        - Explain refund eligibility using the supplied policy.
+        - Never invent refund rules.
+        - Explain the 30-day defective-product eligibility rule.
+        - Ask when the product was purchased.
+      failed:
+        - Ask for missing information when eligibility cannot be determined.
+        - Explain that the order ID is required to initiate a refund.

@@ -11,3 +11,28 @@ policy:
 prompt_ids:
   - refund_prompt_v1
   - refund_prompt_v2
+
+experiment_id: refund_experiment_v1
+
+dataset_file: refund_tests.yaml
+
+policy:
+  file: ../policies/refund_policy_v1.yaml
+  policy_id: refund_policy
+  version: 1
+
+prompt_ids:
+  - refund_prompt_v1
+  - refund_prompt_v2
+
+judgment_rulebooks:
+  global:
+    file: ../judgment_rules/global/global_rules_v1.yaml
+    rulebook_id: global_judgment_rules
+    version: 1
+
+  scenarios:
+    refund_request:
+      file: ../judgment_rules/scenarios/refund/refund_rules_v1.yaml
+      rulebook_id: refund_judgment_rules
+      version: 1

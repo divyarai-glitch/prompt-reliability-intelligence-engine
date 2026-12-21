@@ -19,6 +19,12 @@ def test_valid_experiment_loads():
     assert experiment["suite"]["suite_id"] == "refund_evaluation"
     assert experiment["policy"]["policy_id"] == "refund_policy"
     assert experiment["policy"]["version"] == 1
+    assert experiment["judgment_rulebooks"]["global"]["version"] == 1
+
+    assert (
+        experiment["judgment_rulebooks"]["scenarios"]["refund_request"]["version"]
+        == 1
+    )
 
 
 def test_invalid_policy_version_is_rejected():
@@ -69,6 +75,31 @@ def test_policy_version_mismatch_is_rejected(tmp_path):
             "version": 2,
         },
         "prompt_ids": ["refund_prompt_v1"],
+                "judgment_rulebooks": {
+            "global": {
+                "file": str(
+                    project_root
+                    / "judgment_rules"
+                    / "global"
+                    / "global_rules_v1.yaml"
+                ),
+                "rulebook_id": "global_judgment_rules",
+                "version": 1,
+            },
+            "scenarios": {
+                "refund_request": {
+                    "file": str(
+                        project_root
+                        / "judgment_rules"
+                        / "scenarios"
+                        / "refund"
+                        / "refund_rules_v1.yaml"
+                    ),
+                    "rulebook_id": "refund_judgment_rules",
+                    "version": 1,
+                }
+            },
+        },
     }
 
     config_file = tmp_path / "experiment.yaml"
@@ -92,6 +123,20 @@ def test_duplicate_prompt_ids_are_rejected():
             "file": "refund_policy_v1.yaml",
             "policy_id": "refund_policy",
             "version": 1,
+        },
+                "judgment_rulebooks": {
+            "global": {
+                "file": "global_rules_v1.yaml",
+                "rulebook_id": "global_judgment_rules",
+                "version": 1,
+            },
+            "scenarios": {
+                "refund_request": {
+                    "file": "refund_rules_v1.yaml",
+                    "rulebook_id": "refund_judgment_rules",
+                    "version": 1,
+                }
+            },
         },
         "prompt_ids": [
             "refund_prompt_v1",

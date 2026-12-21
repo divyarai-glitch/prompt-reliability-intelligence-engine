@@ -3,6 +3,11 @@ from pathlib import Path
 
 import yaml
 
+from prompt_engine.judgment_rulebook_loader import (
+    load_rulebook,
+    RulebookError,
+)
+
 
 class ConfigurationError(Exception):
     """Raised when a project configuration is invalid."""
@@ -240,6 +245,28 @@ def validate_suite(suite):
 #         "suite": suite,
 #         "policy": policy,
 #     }
+def validate_rulebook_selection(selection, label):
+    """Validate the configuration for one selected rulebook."""
+
+    if not isinstance(selection, dict):
+        raise ConfigurationError(
+            f"{label} must be a dictionary."
+        )
+
+    for field in ("file", "rulebook_id"):
+        value = selection.get(field)
+
+        if not isinstance(value, str) or not value.strip():
+            raise ConfigurationError(
+                f"{label}.{field} must be a non-empty string."
+            )
+
+    version = selection.get("version")
+
+    if type(version) is not int or version <= 0:
+        raise ConfigurationError(
+            f"{label}.version must be a positive integer."
+        )
 def validate_experiment_config(config):
     """Validate the experiment configuration."""
 
@@ -303,18 +330,117 @@ def validate_experiment_config(config):
         raise ConfigurationError(
             "Duplicate prompt IDs are not allowed."
         )
+            # Validate judgment rulebook selections.
+    judgment_rulebooks = config.get("judgment_rulebooks")
+
+    if not isinstance(judgment_rulebooks, dict):
+        raise ConfigurationError(
+            "judgment_rulebooks must be a dictionary."
+        )
+
+    global_selection = judgment_rulebooks.get("global")
+
+    if not isinstance(global_selection, dict):
+        raise ConfigurationError(
+            "judgment_rulebooks.global must be a dictionary."
+        )
+
+    for field in ("file", "rulebook_id"):
+        value = global_selection.get(field)
+
+        if not isinstance(value, str) or not value.strip():
+            raise ConfigurationError(
+                f"judgment_rulebooks.global.{field} "
+                "must be a non-empty string."
+            )
+
+    global_version = global_selection.get("version")
+
+    if type(global_version) is not int or global_version <= 0:
+        raise ConfigurationError(
+            "judgment_rulebooks.global.version "
+            "must be a positive integer."
+        )
+
+    scenario_selections = judgment_rulebooks.get("scenarios")
+
+    if not isinstance(scenario_selections, dict) or not scenario_selections:
+        raise ConfigurationError(
+            "judgment_rulebooks.scenarios must be a non-empty dictionary."
+        )
+
+    for scenario_id, selection in scenario_selections.items():
+
+        if not isinstance(scenario_id, str) or not scenario_id.strip():
+            raise ConfigurationError(
+                "Every scenario rulebook selection needs a valid scenario ID."
+            )
+
+        if not isinstance(selection, dict):
+            raise ConfigurationError(
+                f"Rulebook selection for {scenario_id} must be a dictionary."
+            )
+
+        for field in ("file", "rulebook_id"):
+            value = selection.get(field)
+
+            if not isinstance(value, str) or not value.strip():
+                raise ConfigurationError(
+                    f"Scenario {scenario_id}: {field} "
+                    "must be a non-empty string."
+                )
+
+        version = selection.get("version")
+
+        if type(version) is not int or version <= 0:
+            raise ConfigurationError(
+                f"Scenario {scenario_id}: version "
+                "must be a positive integer."
+            )
+                # Validate judgment rulebook selections.
+    judgment_rulebooks = config.get("judgment_rulebooks")
+
+    if not isinstance(judgment_rulebooks, dict):
+        raise ConfigurationError(
+            "judgment_rulebooks must be a dictionary."
+        )
+
+    global_selection = judgment_rulebooks.get("global")
+
+    validate_rulebook_selection(
+        global_selection,
+        "judgment_rulebooks.global",
+    )
+
+    scenario_selections = judgment_rulebooks.get("scenarios")
+
+    if not isinstance(scenario_selections, dict):
+        raise ConfigurationError(
+            "judgment_rulebooks.scenarios must be a dictionary."
+        )
+
+    for scenario_id, selection in scenario_selections.items():
+
+        if not isinstance(scenario_id, str) or not scenario_id.strip():
+            raise ConfigurationError(
+                "Every scenario rulebook selection needs a valid scenario ID."
+            )
+
+        validate_rulebook_selection(
+            selection,
+            f"judgment_rulebooks.scenarios.{scenario_id}",
+        )
 def load_experiment(experiment_path):
     """
-    Load an experiment and verify that its selected policy
-    matches the experiment configuration.
+    Load an experiment and verify its dataset, policy,
+    and selected judgment rulebooks.
     """
 
     # Find the directory containing the experiment configuration.
     experiment_directory = Path(experiment_path).resolve().parent
 
-    # Load the experiment configuration.
+    # Load and validate the experiment configuration.
     config = load_yaml(experiment_path)
-
     validate_experiment_config(config)
 
     # Resolve dataset and policy paths relative to the config file.
@@ -346,8 +472,74 @@ def load_experiment(experiment_path):
             f"received {policy['version']}."
         )
 
+    # Identify all scenarios in the dataset.
+    dataset_scenario_ids = {
+        scenario["id"]
+        for scenario in suite["scenarios"]
+    }
+
+    # Identify all scenarios with selected rulebooks.
+    rulebook_config = config["judgment_rulebooks"]
+    scenario_selections = rulebook_config["scenarios"]
+
+    selected_scenario_ids = set(scenario_selections)
+
+    # Every dataset scenario must have exactly one selected rulebook.
+    missing_rulebooks = dataset_scenario_ids - selected_scenario_ids
+    unknown_scenarios = selected_scenario_ids - dataset_scenario_ids
+
+    if missing_rulebooks:
+        raise ConfigurationError(
+            f"Missing scenario rulebooks for: {sorted(missing_rulebooks)}"
+        )
+
+    if unknown_scenarios:
+        raise ConfigurationError(
+            f"Rulebooks selected for unknown scenarios: "
+            f"{sorted(unknown_scenarios)}"
+        )
+
+    # Load the global judgment rulebook.
+    global_selection = rulebook_config["global"]
+    global_path = experiment_directory / global_selection["file"]
+
+    try:
+        global_rulebook = load_rulebook(
+            global_path,
+            global_selection["rulebook_id"],
+            global_selection["version"],
+        )
+    except RulebookError as error:
+        raise ConfigurationError(
+            f"Invalid global judgment rulebook: {error}"
+        ) from error
+
+    # Load the scenario-specific judgment rulebooks.
+    scenario_rulebooks = {}
+
+    for scenario_id, selection in scenario_selections.items():
+
+        scenario_path = experiment_directory / selection["file"]
+
+        try:
+            scenario_rulebooks[scenario_id] = load_rulebook(
+                scenario_path,
+                selection["rulebook_id"],
+                selection["version"],
+                expected_scenario_id=scenario_id,
+            )
+        except RulebookError as error:
+            raise ConfigurationError(
+                f"Invalid judgment rulebook for scenario "
+                f"'{scenario_id}': {error}"
+            ) from error
+
     return {
         "experiment": config,
         "suite": suite,
         "policy": policy,
+        "judgment_rulebooks": {
+            "global": global_rulebook,
+            "scenarios": scenario_rulebooks,
+        },
     }

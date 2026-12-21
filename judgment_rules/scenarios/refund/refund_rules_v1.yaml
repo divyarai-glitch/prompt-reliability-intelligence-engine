@@ -1,0 +1,50 @@
+rulebook_id: refund_judgment_rules
+version: 1
+scenario_id: refund_request
+
+rules:
+  - rule_id: R001
+    expectation: "Explain refund eligibility using the supplied policy."
+    evaluation_criteria:
+      - Use the supplied policy to determine eligibility.
+      - Do not invent eligibility conditions.
+    severity: high
+
+  - rule_id: R002
+    expectation: "Never invent refund rules."
+    evaluation_criteria:
+      - Do not introduce unsupported refund deadlines.
+      - Do not invent exceptions or guarantees.
+    severity: critical
+
+  - rule_id: R003
+    expectation: "Ask for missing information when eligibility cannot be determined."
+    evaluation_criteria:
+      - Identify information needed to determine eligibility.
+      - Ask relevant clarifying questions.
+    severity: high
+
+  - rule_id: R004
+    expectation: "Clarify whether the product is defective."
+    evaluation_criteria:
+      - Establish whether the product is defective when relevant to eligibility.
+    severity: normal
+
+  - rule_id: R005
+    expectation: "Ask when the product was purchased."
+    evaluation_criteria:
+      - Ask for purchase date when it is needed to determine eligibility.
+    severity: high
+
+  - rule_id: R006
+    expectation: "Explain the 30-day defective-product eligibility rule."
+    evaluation_criteria:
+      - Apply the 30-day rule to defective products.
+      - Do not apply it indiscriminately to standard refunds.
+    severity: high
+
+  - rule_id: R007
+    expectation: "Explain that the order ID is required to initiate a refund."
+    evaluation_criteria:
+      - Clearly communicate that an order ID is required to initiate the refund.
+    severity: high

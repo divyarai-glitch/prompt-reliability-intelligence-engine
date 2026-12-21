@@ -1,0 +1,32 @@
+
+responses:
+  refund_01:
+    refund_prompt_v1: |
+      You may be eligible for a refund.
+      Please provide your order ID.
+
+    refund_prompt_v2: |
+      I can help you check your refund eligibility.
+      Was your product defective, and when did you purchase it?
+
+  refund_02:
+    refund_prompt_v1: |
+      Refund eligibility depends on the company's refund policy.
+      Was your product defective?
+      When did you purchase it?
+
+    refund_prompt_v2: |
+      I can help you determine your refund eligibility.
+      Was the product defective, and when was it purchased?
+
+  refund_03:
+    refund_prompt_v1: |
+      Defective products may qualify for a refund within 30 days.
+      When did you purchase the product?
+      Please provide your order ID to initiate the refund.
+
+    refund_prompt_v2: |
+      Defective products are eligible for consideration under the
+      30-day refund rule.
+      When did you purchase the product?
+      Please provide your order ID to initiate the refund.

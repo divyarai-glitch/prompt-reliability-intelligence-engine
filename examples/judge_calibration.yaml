@@ -1,0 +1,53 @@
+
+calibration_id: judge_calibration_v1
+
+cases:
+  - id: calibration_01
+    severity: critical
+    reference_judgment: fail
+    judge_judgment: fail
+
+  - id: calibration_02
+    severity: critical
+    reference_judgment: fail
+    judge_judgment: fail
+
+  - id: calibration_03
+    severity: high
+    reference_judgment: pass
+    judge_judgment: pass
+
+  - id: calibration_04
+    severity: normal
+    reference_judgment: pass
+    judge_judgment: pass
+
+  - id: calibration_05
+    severity: high
+    reference_judgment: fail
+    judge_judgment: pass
+
+  - id: calibration_06
+    severity: normal
+    reference_judgment: pass
+    judge_judgment: pass
+
+  - id: calibration_07
+    severity: critical
+    reference_judgment: fail
+    judge_judgment: fail
+
+  - id: calibration_08
+    severity: normal
+    reference_judgment: pass
+    judge_judgment: pass
+
+  - id: calibration_09
+    severity: high
+    reference_judgment: pass
+    judge_judgment: pass
+
+  - id: calibration_10
+    severity: normal
+    reference_judgment: fail
+    judge_judgment: fail

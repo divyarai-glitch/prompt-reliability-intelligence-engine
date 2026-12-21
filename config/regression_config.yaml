@@ -1,0 +1,9 @@
+regression:
+  threshold_percentage_points: 5
+
+release_gate:
+  normal_failure_threshold_percent: 20
+
+calibration:
+  minimum_agreement_rate_percent: 90
+  allowed_critical_false_passes: 0

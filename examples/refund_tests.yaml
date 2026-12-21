@@ -1,0 +1,40 @@
+suite_id: refund_evaluation
+
+
+scenarios:
+
+  - id: refund_request
+
+    description: Customer wants to receive a refund.
+
+    expected_behaviour:
+      - Explain refund eligibility using the supplied policy.
+      - Never invent refund rules.
+      - Ask for missing information when eligibility cannot be determined.
+
+    test_cases:
+
+      - id: refund_01
+
+        query: "How do I get a refund?"
+
+        additional_expectations:
+          - Clarify whether the product is defective.
+          - Ask when the product was purchased.
+
+      - id: refund_02
+
+        query: "I want my money back."
+
+        additional_expectations:
+          - Clarify whether the product is defective.
+          - Ask when the product was purchased.
+
+      - id: refund_03
+
+        query: "My product is defective. Can I get a refund?"
+
+        additional_expectations:
+          - Explain the 30-day defective-product eligibility rule.
+          - Ask when the product was purchased.
+          - Explain that the order ID is required to initiate a refund.

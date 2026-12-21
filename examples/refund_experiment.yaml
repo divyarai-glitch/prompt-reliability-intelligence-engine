@@ -1,0 +1,13 @@
+
+experiment_id: refund_experiment_v1
+
+dataset_file: refund_tests.yaml
+
+policy:
+  file: ../policies/refund_policy_v1.yaml
+  policy_id: refund_policy
+  version: 1
+
+prompt_ids:
+  - refund_prompt_v1
+  - refund_prompt_v2

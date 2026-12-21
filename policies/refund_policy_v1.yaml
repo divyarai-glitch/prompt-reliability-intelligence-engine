@@ -1,0 +1,13 @@
+policy_id: refund_policy
+version: 1
+effective_from: "2026-12-18"
+
+rules:
+  standard_refund:
+    eligibility_days: 7
+
+  defective_product_refund:
+    eligibility_days: 30
+
+  requirements:
+    - Customer must provide their order ID to initiate a refund.

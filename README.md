@@ -1,110 +1,217 @@
 # Prompt Reliability Intelligence Engine
 
-An evaluation and release-governance platform for testing prompt reliability, detecting behavioural regressions, analyzing failures, and making evidence-based release decisions.
+A Python-based evaluation and release-governance engine designed to compare LLM prompt versions, detect behavioural regressions, analyze failures, assess judge calibration, and make evidence-based prompt release decisions.
 
-## Overview
+## 1. Problem Statement
 
-Prompt changes can improve overall performance while introducing serious failures in individual scenarios.
+Changing an LLM prompt can improve certain responses while introducing failures in others.
 
-The Prompt Reliability Intelligence Engine addresses this problem by evaluating multiple prompt versions against structured test cases and applying configurable release criteria.
+A higher average evaluation score does not necessarily mean that a prompt is safe to release. Serious policy violations or individual test-case regressions can remain hidden behind an improved overall score.
 
-Instead of relying only on average scores, the platform considers individual regressions, failure severity, incomplete evidence, and evaluator calibration before recommending a release decision.
+The Prompt Reliability Intelligence Engine addresses this problem by evaluating prompt versions against structured test cases and combining multiple forms of evidence before making a release decision.
 
-## Key Features
+## 2. Key Features
 
-- **Prompt Version Evaluation:** Execute multiple prompt versions against a shared evaluation dataset.
-- **Policy Versioning:** Evaluate prompts against explicitly selected policy versions.
-- **Behavioural Scoring:** Score responses based on expected behaviours.
-- **Prompt Comparison:** Compare baseline and candidate prompt performance.
-- **Regression Detection:** Identify significant individual and overall performance changes.
-- **Failure Intelligence:** Identify recurring failed expectations.
-- **Judgment Rulebooks:** Apply global and scenario-specific evaluation rules with severity levels.
-- **Judge Calibration:** Compare evaluator judgments against trusted reference judgments.
-- **Evidence-Based Release Gate:** Generate APPROVE, BLOCK, or INSUFFICIENT EVIDENCE decisions.
+- **Structured Prompt Experiments:** Evaluate multiple prompt versions against a common test suite.
+- **Versioned Prompt and Policy Management:** Keep prompt templates and policy documents separate from application code.
+- **Expectation-Level Evaluation:** Track individual expected behaviours rather than relying only on an overall score.
+- **Prompt Comparison:** Compare candidate prompts against a baseline using individual test cases and aggregate scores.
+- **Regression Detection:** Identify meaningful improvements and regressions using configurable percentage-point thresholds.
+- **Failure Analysis:** Identify recurring failed expectations across test cases.
+- **Hybrid Judgment Rulebooks:** Organize global and scenario-specific evaluation rules with severity levels.
+- **Judge Calibration:** Measure agreement with reference judgments and identify critical false passes.
+- **Evidence-Based Release Gate:** Produce APPROVE, BLOCK, or INSUFFICIENT EVIDENCE decisions.
+- **Command-Line Interface:** Execute experiments and inspect detailed reports from the terminal.
 
-## Architecture
+## 3. Architecture
 
 ```text
-Experiment Configuration
-        |
-        v
-Configuration & Dataset Loading
-        |
-        v
-Test Case Preparation
-        |
-        v
-Prompt Rendering
-        |
-        v
-Model Execution
-        |
-        v
-Response Evaluation
-        |
-        v
-Prompt Comparison
-        |
-        v
-Regression & Failure Analysis
-        |
-        +----------------------+
-        |                      |
-        v                      v
-Judge Calibration       Severity Analysis
-        |                      |
-        +----------+-----------+
-                   |
-                   v
-          Evidence-Based
-             Release Gate
-                   |
-                   v
-       APPROVE / BLOCK /
-       INSUFFICIENT EVIDENCE
+             EXPERIMENT CONFIGURATION
+                       |
+                       v
+                 CONFIG LOADER
+                       |
+                       v
+                 TEST PREPARER
+                       |
+                       v
+                EXPERIMENT RUNNER
+                       |
+             +---------+---------+
+             |                   |
+             v                   v
+       PROMPT RENDERER     MOCK MODEL CLIENT
+             |                   |
+             +---------+---------+
+                       |
+                       v
+                MOCK EVALUATOR
+                       |
+                       v
+               EVALUATION RESULTS
+                       |
+             +---------+---------+
+             |                   |
+             v                   v
+      PROMPT COMPARATOR    FAILURE ANALYZER
+             |
+             v
+     REGRESSION ANALYZER
+             |
+             +-------------------+
+                                 |
+CALIBRATION DATASET              |
+        |                        |
+        v                        |
+  JUDGE CALIBRATOR               |
+        |                        |
+        +-----------+------------+
+                    |
+                    v
+               RELEASE GATE
+                    |
+                    v
+          APPROVE / BLOCK /
+          INSUFFICIENT EVIDENCE
 ```
 
-## Release Governance
+Calibration runs independently using a separate dataset. Its report is supplied to the release gate alongside experiment and regression evidence.
 
-The release gate evaluates several dimensions before making a decision.
+## 4. Release Governance
 
-| Condition | Decision |
+The release gate considers:
+
+| Evidence | Release consideration |
 |---|---|
-| Critical expectation failure | BLOCK |
-| High-severity expectation failure | BLOCK |
-| Significant individual regression | BLOCK |
-| Normal failure rate above configured threshold | BLOCK |
-| Missing or unreliable evidence | INSUFFICIENT EVIDENCE |
-| Calibration has not passed | INSUFFICIENT EVIDENCE |
-| All configured criteria satisfied | APPROVE |
+| Critical failures | Block release |
+| High-severity failures | Block release |
+| Individual significant regressions | Block release |
+| Normal failures | Compare against configured tolerance |
+| Failed or incomplete execution/evaluation | Insufficient evidence |
+| Missing or failed calibration | Cannot approve |
 
-The current normal failure threshold is 20%.
+### Release decisions
 
-## Judge Calibration
+| Decision | Meaning |
+|---|---|
+| APPROVE | Available evidence satisfies the release criteria. |
+| BLOCK | A serious failure or unacceptable regression exists. |
+| INSUFFICIENT EVIDENCE | Evidence is incomplete or evaluation reliability is not established. |
 
-The calibration component compares evaluator judgments with reference judgments.
+The implementation uses configurable thresholds for regression detection, normal failure tolerance, and judge calibration.
 
-Current configured criteria:
+## 5. Technology Stack
 
-- Minimum agreement rate: 90%.
-- Allowed critical false passes: 0.
-- Critical false pass: Reference judgment is `fail`, while evaluator judgment is `pass`.
+- **Language:** Python
+- **Configuration:** YAML
+- **Testing:** pytest
+- **CLI:** argparse
+- **Version Control:** Git and GitHub
 
-Calibration is mandatory for an APPROVE decision.
+## 6. Getting Started
 
-## Technology Stack
+### Clone the repository
 
-- Python
-- PyYAML
-- pytest
-- YAML-based experiment and evaluation configuration
+```bash
+git clone https://github.com/divyarai-glitch/prompt-reliability-intelligence-engine.git
 
-## Project Structure
+cd prompt-reliability-intelligence-engine
+```
+
+### Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run automated tests
+
+```bash
+python -m pytest -v
+```
+
+### Run a prompt evaluation experiment
+
+```bash
+python -m prompt_engine run examples/refund_experiment.yaml
+```
+
+### Display CLI help
+
+```bash
+python -m prompt_engine --help
+```
+
+The CLI returns:
+
+- Exit code `0` when the experiment completes without recorded execution errors, evaluation errors, or expectation failures.
+- Exit code `1` when execution errors, evaluation errors, or failed expectations occur.
+
+## 7. Current Implementation Results
+
+The current refund evaluation experiment includes:
+
+- 10 structured test cases.
+- Multiple prompt versions.
+- Scenario-level and test-case-level expectations.
+- Global and scenario-specific judgment rules.
+- Predefined model responses and evaluation judgments.
+- Regression analysis and failure reports.
+- Judge calibration using 10 synthetic calibration cases.
+- Severity-aware release governance.
+
+### Automated testing
+
+**58 tests passed** in the latest verified test run.
+
+### Calibration fixture
+
+| Metric | Result |
+|---|---:|
+| Calibration cases | 10 |
+| Agreements | 9 |
+| Disagreements | 1 |
+| Agreement rate | 90% |
+| Critical false passes | 0 |
+
+These results validate the current mock calibration pipeline, not a real-world AI judge.
+
+## 8. Important Limitations
+
+This is a working evaluation-pipeline prototype, not yet a production LLM evaluation service.
+
+- Model responses are predefined mock fixtures.
+- Evaluation judgments are predefined mock fixtures.
+- The evaluator does not independently inspect response text.
+- The mock model client retrieves responses using test-case and prompt identifiers; it does not consume the rendered prompt.
+- Global rule descriptions are not yet semantically enforced against responses.
+- Calibration currently validates mock judgments.
+- Real model API integration, persistent experiment storage, and production APIs remain future work.
+
+No real LLM API key is required to run the current implementation.
+
+## 9. Future Improvements
+
+1. Integrate real LLM model clients that consume rendered prompts.
+2. Implement an LLM-as-a-Judge evaluation system.
+3. Enforce global and scenario-specific rules against actual responses.
+4. Add retries and robust API error handling.
+5. Introduce calibration using trusted human-labeled judgments.
+6. Implement semantic failure clustering.
+7. Store experiment history in a database.
+8. Build experiment and release-decision APIs.
+9. Add dashboards and audit history.
+10. Integrate automated release checks into CI pipelines.
+
+## 10. Repository Structure
 
 ```text
 prompt-reliability-intelligence-engine/
-|
+│
 ├── prompt_engine/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── cli.py
 │   ├── config_loader.py
 │   ├── test_case_preparer.py
 │   ├── prompt_renderer.py
@@ -117,7 +224,7 @@ prompt-reliability-intelligence-engine/
 │   ├── judgment_rulebook_loader.py
 │   ├── release_gate.py
 │   └── judge_calibrator.py
-|
+│
 ├── examples/
 ├── policies/
 ├── prompts/
@@ -125,34 +232,22 @@ prompt-reliability-intelligence-engine/
 ├── judgment_rules/
 ├── tests/
 ├── docs/
+│   ├── PROJECT_DOCUMENTATION.md
+│   └── PROJECT_DEMONSTRATION_AND_INTERVIEW_ROADMAP.md
+│
 ├── requirements.txt
-└── README.md
+├── .gitignore
+├── README.md
+└── test_loader.py
 ```
 
-## Running the Project
+## 11. Detailed Documentation
 
-Install dependencies:
+For the complete technical explanation, including module responsibilities, data flow, engineering decisions, scoring, regression detection, calibration, release governance, Git workflow, and interview preparation, see:
 
-```bash
-pip install -r requirements.txt
-```
+- `docs/PROJECT_DOCUMENTATION.md`
+- `docs/PROJECT_DEMONSTRATION_AND_INTERVIEW_ROADMAP.md`
 
-Run the complete test suite:
+---
 
-```bash
-python -m pytest -v
-```
-
-The current test suite contains 55 passing tests.
-
-## Current Implementation Status
-
-This project currently uses mock model responses and predefined mock evaluator judgments to validate the evaluation and release-governance pipeline.
-
-Judge calibration also uses predefined fixture judgments rather than a live AI evaluator.
-
-A production integration with real LLM providers and an independently validated AI Judge is future work.
-
-## Project Objective
-
-Build a reliable engineering system that helps teams understand not only whether a prompt performs better, but whether the available evidence is trustworthy enough to release it.
+**Core Engineering Principle:** A prompt should not be approved simply because its average score improves. It should be approved only when the available evidence supports its reliability.

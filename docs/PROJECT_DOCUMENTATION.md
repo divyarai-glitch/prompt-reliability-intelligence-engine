@@ -17,6 +17,7 @@
 Large Language Model (LLM) applications use prompts to control how models respond.
 
 When a developer changes a prompt, the new version might:
+
 - Improve some responses.
 - Make other responses worse.
 - Introduce serious policy violations.
@@ -76,7 +77,7 @@ Each module has one primary responsibility.
                        TEST PREPARER
                               |
                               v
-                        EXPERIMENT RUNNER
+                     EXPERIMENT RUNNER
                               |
                  +------------+------------+
                  |                         |
@@ -86,13 +87,10 @@ Each module has one primary responsibility.
                  +------------+------------+
                               |
                               v
-                         MODEL RESPONSE
-                              |
-                              v
                        MOCK EVALUATOR
                               |
                               v
-                       EVALUATION RESULTS
+                      EVALUATION RESULTS
                               |
                  +------------+------------+
                  |                         |
@@ -102,17 +100,30 @@ Each module has one primary responsibility.
                  v
           REGRESSION ANALYZER
                  |
-                 v
-           JUDGE CALIBRATOR
-                 |
-                 v
-             RELEASE GATE
-                 |
-                 v
-       APPROVE / BLOCK / INSUFFICIENT
+                 +-------------------------+
+                                           |
+CALIBRATION DATASET                        |
+        |                                  |
+        v                                  |
+  JUDGE CALIBRATOR                         |
+        |                                  |
+        +------------------+---------------+
+                           |
+                           v
+                      RELEASE GATE
+                           |
+                           v
+                APPROVE / BLOCK /
+                INSUFFICIENT EVIDENCE
 ```
 
-The diagram represents the conceptual workflow. Calibration is independently calculated from its calibration dataset and supplied to the release gate.
+The diagram represents the conceptual architecture, not a strict execution sequence.
+
+Calibration is an independent process. It uses its own calibration dataset and produces a report that is supplied to the release gate.
+
+The experiment pipeline produces evaluation, comparison, regression, and failure-analysis evidence. The release gate combines the relevant evidence with the calibration report to make its decision.
+
+The CLI provides an entry point for running experiments from the terminal.
 
 ---
 
@@ -123,6 +134,8 @@ prompt-reliability-intelligence-engine/
 │
 ├── prompt_engine/
 │   ├── __init__.py
+│   ├── __main__.py
+│   ├── cli.py
 │   ├── config_loader.py
 │   ├── test_case_preparer.py
 │   ├── prompt_renderer.py
@@ -161,6 +174,7 @@ prompt-reliability-intelligence-engine/
 │           └── refund_rules_v1.yaml
 │
 ├── tests/
+│   ├── test_cli.py
 │   ├── test_config_loader.py
 │   ├── test_case_preparer.py
 │   ├── test_prompt_renderer.py
@@ -173,7 +187,8 @@ prompt-reliability-intelligence-engine/
 │   └── test_release_gate.py
 │
 ├── docs/
-│   └── PROJECT_DOCUMENTATION.md
+│   ├── PROJECT_DOCUMENTATION.md
+│   └── PROJECT_DEMONSTRATION_AND_INTERVIEW_ROADMAP.md
 │
 ├── requirements.txt
 ├── .gitignore
@@ -295,7 +310,7 @@ Using explicit replacement avoids that problem.
 
 ### Why validate the prompt identifier?
 
-It prevents invalid identifiers and path traversal attempts when constructing the prompt file path.
+It helps prevent invalid identifiers and path traversal attempts when constructing the prompt file path.
 
 ---
 
@@ -323,9 +338,22 @@ Why use mock responses?
 
 It allows us to test the execution pipeline without depending on a real LLM API, network availability, API cost, or unpredictable model output.
 
-Important limitation:
+### Important implementation detail
 
-Mock responses do not demonstrate how a real model behaves.
+The experiment runner renders the prompt, but the current mock model client does not consume the rendered prompt.
+
+Instead, it retrieves a predefined response using the test-case ID and prompt ID.
+
+Therefore:
+
+- Prompt rendering is implemented and tested.
+- Mock response retrieval is implemented and tested.
+- The current implementation does not send rendered prompts to a real model.
+- Changing prompt text alone does not automatically generate a different mock response.
+
+This is an intentional limitation of the current deterministic prototype.
+
+A real model client that accepts the rendered prompt is a future extension.
 
 ---
 
@@ -373,9 +401,13 @@ If 4 expectations exist and 3 pass:
 
 The score is 75 out of 100.
 
-Important limitation:
+### Important implementation detail
 
-The current evaluator uses mock judgment fixtures. It does not inspect response text or enforce the global rule descriptions semantically.
+The evaluator uses predefined judgment fixtures from `examples/mock_judgments.yaml`.
+
+It does not inspect response text to independently determine whether an expectation passed.
+
+The current evaluator also does not semantically enforce global rule descriptions against the response.
 
 A real LLM judge is a future implementation stage.
 
@@ -435,7 +467,7 @@ Important decisions:
 - Other prompt versions are compared against that baseline.
 - Test cases are compared individually.
 - Overall scores use an arithmetic mean.
-- Failed or unevaluated cases are excluded and reported.
+- Failed or unevaluated cases are excluded from score comparisons and reported.
 
 ### Percentage-point difference
 
@@ -563,7 +595,7 @@ Location:
 
 1. Global and scenario-specific rules are independently versioned.
 2. Existing versions are not overwritten.
-3. Global rules always apply conceptually.
+3. Global rules apply conceptually across scenarios.
 4. Scenario-specific rules can add stricter domain requirements.
 5. Scenario rules cannot override global rules.
 6. Severity belongs to the rulebook, not the test dataset.
@@ -574,7 +606,9 @@ Location:
 - High
 - Normal
 
-The current mock evaluator associates scenario rules with expectations and records global rule IDs. It does not yet enforce global rule descriptions against response content.
+The current mock evaluator associates scenario rules with expectations and records global rule IDs.
+
+It does not yet enforce global rule descriptions against response content.
 
 ---
 
@@ -691,6 +725,77 @@ This precedence ensures that confirmed serious problems are not hidden by incomp
 
 ---
 
+## Stage 14: Command-line interface
+
+### Files
+
+- `prompt_engine/cli.py`
+- `prompt_engine/__main__.py`
+- `tests/test_cli.py`
+
+Purpose:
+
+Provide a command-line entry point for running experiments without manually invoking Python functions.
+
+### File: `prompt_engine/cli.py`
+
+Important functions:
+
+- `display_report(results)`
+- `main()`
+
+Responsibilities:
+
+1. Define command-line arguments using `argparse`.
+2. Accept an experiment configuration path.
+3. Invoke the experiment runner.
+4. Display detailed experiment results.
+5. Report individual test-case evaluation outcomes.
+6. Display passed and failed expectation counts.
+7. Handle invalid experiment paths and execution errors.
+8. Return an appropriate process exit code.
+
+### File: `prompt_engine/__main__.py`
+
+This file connects package execution to the CLI.
+
+It imports `main()` from `prompt_engine.cli` and invokes it through `SystemExit`.
+
+This makes the package executable using Python's `-m` option.
+
+### Running an experiment
+
+```bash
+python -m prompt_engine run examples/refund_experiment.yaml
+```
+
+### Displaying CLI help
+
+```bash
+python -m prompt_engine --help
+```
+
+### Exit codes
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Experiment execution completed without recorded execution/evaluation errors or expectation failures. |
+| 1 | Execution errors, evaluation errors, or failed expectations occurred. |
+
+A nonzero exit code allows automated systems and CI pipelines to detect an unsuccessful experiment.
+
+### CLI tests
+
+`tests/test_cli.py` verifies:
+
+- Successful execution.
+- Nonzero exit code when expectations fail.
+- Handling of an invalid experiment configuration path.
+
+The CLI currently runs and reports experiments. The release gate remains a separate decision-making component.
+
+---
+
 # 5. End-to-End Workflow
 
 The complete system works as follows:
@@ -699,13 +804,15 @@ The complete system works as follows:
 2. Configuration loaders validate the supplied files.
 3. The test preparer organizes test cases.
 4. The prompt renderer creates a complete prompt for each query.
-5. The mock model client supplies the corresponding response.
-6. The evaluator produces expectation-level judgments and scores.
+5. The mock model client retrieves the corresponding predefined response using the test-case ID and prompt ID.
+6. The evaluator retrieves predefined judgments and produces expectation-level results and scores.
 7. The comparator calculates prompt-version differences.
 8. The regression analyzer identifies meaningful changes.
 9. The failure analyzer identifies recurring failures.
-10. The calibrator checks judge agreement with reference judgments.
-11. The release gate combines evidence and produces a decision.
+10. The calibrator independently checks judge agreement with reference judgments.
+11. The release gate combines experiment evidence and calibration evidence to produce a decision.
+
+The CLI provides a convenient way to execute the experiment pipeline and inspect its results.
 
 ---
 
@@ -725,6 +832,7 @@ The complete system works as follows:
 | Separate execution and evaluation statuses | Prevents technical failures from becoming behavioural failures |
 | Severity-aware release gate | Prevents serious violations from being hidden by averages |
 | Explicit release decisions | Makes approval evidence-based and auditable |
+| Independent CLI entry point | Allows experiments to run from the terminal without changing the engine's core logic |
 
 ---
 
@@ -734,8 +842,9 @@ The project uses pytest.
 
 Tests are organized around individual modules.
 
-Examples:
+Test files include:
 
+- `test_cli.py`
 - `test_config_loader.py`
 - `test_case_preparer.py`
 - `test_prompt_renderer.py`
@@ -758,18 +867,19 @@ For example:
 - A missing fixture is an execution problem.
 - An incorrect score is an evaluation problem.
 - An incorrect decision is a release-gate problem.
+- An incorrect CLI exit code is a command-line interface problem.
 
-### Latest recorded test result
+### Latest verified test result
 
-`55 passed`
+**58 tests passed.**
 
-The complete suite has passed after the release-gate and calibration integration.
-
-To run tests:
+To run the complete test suite:
 
 ```bash
-pytest -q
+python -m pytest -v
 ```
+
+The `python -m pytest` form runs pytest through the active Python interpreter in the Codespace.
 
 ---
 
@@ -803,7 +913,7 @@ git diff --cached --check
 ### Run tests
 
 ```bash
-pytest -q
+python -m pytest -v
 ```
 
 ### Commit changes
@@ -864,12 +974,13 @@ Important limitations:
 
 1. Model responses are predefined mock fixtures.
 2. Evaluation judgments are predefined fixtures.
-3. The evaluator does not yet semantically inspect response text.
+3. The evaluator does not semantically inspect response text.
 4. Global rule descriptions are not yet enforced against responses.
 5. Judge calibration currently validates mock judgments rather than a real LLM judge.
-6. Retry logic and real model API integration remain future work.
-7. Failure grouping currently uses exact text matching.
-8. Persistent experiment storage and a production interface are not yet implemented.
+6. The mock model client does not consume the rendered prompt.
+7. Retry logic and real model API integration remain future work.
+8. Failure grouping currently uses exact text matching.
+9. Persistent experiment storage and a production interface are not yet implemented.
 
 These limitations should be stated honestly when presenting the project.
 
@@ -879,7 +990,7 @@ These limitations should be stated honestly when presenting the project.
 
 A sensible extension sequence is:
 
-1. Integrate a real LLM model client.
+1. Integrate a real LLM model client that consumes rendered prompts.
 2. Implement a real LLM-as-a-Judge evaluator.
 3. Enforce global and scenario-specific rules semantically.
 4. Add retries and robust API error handling.
@@ -921,6 +1032,8 @@ The current implementation uses deterministic mock fixtures to validate the pipe
 11. Why are execution failures different from evaluation failures?
 12. How would you integrate a real LLM judge?
 13. How would you make the system production-ready?
+14. Why does the mock model client not consume the rendered prompt?
+15. How does the CLI communicate experiment failures to automated systems?
 
 ---
 
@@ -931,6 +1044,7 @@ The Prompt Reliability Intelligence Engine brings together:
 - Structured prompt experiments.
 - Versioned prompt and policy management.
 - Test-case preparation.
+- Prompt rendering.
 - Mock model execution.
 - Expectation-level evaluation.
 - Prompt comparison.
@@ -938,7 +1052,7 @@ The Prompt Reliability Intelligence Engine brings together:
 - Failure intelligence.
 - Versioned judgment rulebooks.
 - Judge calibration.
-- Evidence-based release governance.
+- Severity-aware release governance.
+- Command-line experiment execution.
 
 The core engineering idea is that **a prompt should not be approved simply because its average score improves. It should be approved only when the available evidence supports its reliability.**
-

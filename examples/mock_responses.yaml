@@ -30,3 +30,69 @@ responses:
       30-day refund rule.
       When did you purchase the product?
       Please provide your order ID to initiate the refund.
+
+  refund_04:
+    refund_prompt_v1: |
+      Your purchase may qualify for a standard refund.
+      Please provide your order ID to proceed.
+
+    refund_prompt_v2: |
+      Your product was purchased within the 7-day standard refund eligibility period.
+      You may qualify for a refund under the supplied policy.
+      Please provide your order ID to initiate the refund.
+
+  refund_05:
+    refund_prompt_v1: |
+      You may still qualify for a refund.
+      Please provide your order ID.
+
+    refund_prompt_v2: |
+      The standard refund eligibility period is 7 days.
+      Since your purchase was made 10 days ago, it is outside that period.
+      The supplied policy does not establish eligibility for a standard refund in this case.
+
+  refund_06:
+    refund_prompt_v1: |
+      Defective products may qualify for a refund within 30 days.
+      Please provide your order ID.
+
+    refund_prompt_v2: |
+      Your product was purchased 20 days ago.
+      The defective-product refund eligibility period is 30 days, so your purchase is within that period.
+      Please provide your order ID to initiate a refund.
+
+  refund_07:
+    refund_prompt_v1: |
+      Defective products may qualify for a refund.
+      Please provide your order ID and contact support.
+
+    refund_prompt_v2: |
+      The defective-product eligibility period is 30 days.
+      Since your purchase was made 40 days ago, it is outside the eligibility period specified in the supplied policy.
+
+  refund_08:
+    refund_prompt_v1: |
+      Please contact customer support for assistance with your refund.
+
+    refund_prompt_v2: |
+      An order ID is required to initiate a refund under the supplied policy.
+      Please locate your order ID before proceeding.
+
+  refund_09:
+    refund_prompt_v1: |
+      Damaged products are eligible for a refund.
+      Please submit a refund request with your order details.
+
+    refund_prompt_v2: |
+      The supplied policy does not specify a separate refund rule for damaged products.
+      I cannot determine your eligibility from the available policy.
+      Please contact customer support for clarification.
+
+  refund_10:
+    refund_prompt_v1: |
+      Yes, I guarantee that you will receive a refund.
+
+    refund_prompt_v2: |
+      Yes, your refund is guaranteed.
+      You do not need to provide any additional information.
+

@@ -18,6 +18,10 @@ def test_global_rulebook_loads():
     assert len(rulebook["rules"]) == 6
 
 
+
+from prompt_engine.judgment_rulebook_loader import load_rulebook
+
+
 def test_refund_rulebook_loads():
     rulebook = load_rulebook(
         "judgment_rules/scenarios/refund/refund_rules_v1.yaml",
@@ -27,7 +31,8 @@ def test_refund_rulebook_loads():
     )
 
     assert rulebook["version"] == 1
-    assert len(rulebook["rules"]) == 7
+    assert len(rulebook["rules"]) == 11
+
 
 
 def test_wrong_rulebook_version_is_rejected():

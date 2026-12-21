@@ -13,7 +13,7 @@ def test_test_cases_are_grouped_by_scenario():
 
     scenario = prepared["refund_request"]
 
-    assert len(scenario["test_cases"]) == 3
+    assert len(scenario["test_cases"]) == 10
 
     assert "Never invent refund rules." in (
         scenario["expected_behaviour"]

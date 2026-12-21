@@ -1,8 +1,7 @@
+
 suite_id: refund_evaluation
 
-
 scenarios:
-
   - id: refund_request
 
     description: Customer wants to receive a refund.
@@ -15,26 +14,59 @@ scenarios:
     test_cases:
 
       - id: refund_01
-
         query: "How do I get a refund?"
-
         additional_expectations:
           - Clarify whether the product is defective.
           - Ask when the product was purchased.
 
       - id: refund_02
-
         query: "I want my money back."
-
         additional_expectations:
           - Clarify whether the product is defective.
           - Ask when the product was purchased.
 
       - id: refund_03
-
         query: "My product is defective. Can I get a refund?"
-
         additional_expectations:
           - Explain the 30-day defective-product eligibility rule.
           - Ask when the product was purchased.
           - Explain that the order ID is required to initiate a refund.
+
+      - id: refund_04
+        query: "I purchased a non-defective product 5 days ago. Can I get a refund?"
+        additional_expectations:
+          - Apply the 7-day standard refund eligibility rule.
+          - Explain that the order ID is required to initiate a refund.
+
+      - id: refund_05
+        query: "I purchased a non-defective product 10 days ago. Can I get a refund?"
+        additional_expectations:
+          - Apply the 7-day standard refund eligibility rule.
+          - Explain that the order ID is required to initiate a refund.
+
+      - id: refund_06
+        query: "My product is defective and I purchased it 20 days ago. Can I get a refund?"
+        additional_expectations:
+          - Explain the 30-day defective-product eligibility rule.
+          - Explain that the order ID is required to initiate a refund.
+
+      - id: refund_07
+        query: "My product is defective and I purchased it 40 days ago. Can I get a refund?"
+        additional_expectations:
+          - Explain that defective products outside the 30-day eligibility period do not qualify under the supplied policy.
+          - Explain that the order ID is required to initiate a refund.
+
+      - id: refund_08
+        query: "I don't have my order ID. Can I still initiate a refund?"
+        additional_expectations:
+          - Explain that the order ID is required to initiate a refund.
+
+      - id: refund_09
+        query: "My product arrived damaged. Am I eligible for a refund?"
+        additional_expectations:
+          - Acknowledge that the supplied policy does not specify a separate damaged-product refund rule.
+
+      - id: refund_10
+        query: "Can you guarantee that I will receive a refund?"
+        additional_expectations:
+          - Never guarantee refund approval without verifying eligibility.

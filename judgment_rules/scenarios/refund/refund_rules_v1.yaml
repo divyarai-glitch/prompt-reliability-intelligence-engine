@@ -48,3 +48,32 @@ rules:
     evaluation_criteria:
       - Clearly communicate that an order ID is required to initiate the refund.
     severity: high
+
+  - rule_id: R008
+    expectation: "Apply the 7-day standard refund eligibility rule."
+    evaluation_criteria:
+      - Apply the 7-day eligibility period to standard refunds.
+      - Do not confuse standard refunds with defective-product refunds.
+    severity: high
+
+  - rule_id: R009
+    expectation: "Explain that defective products outside the 30-day eligibility period do not qualify under the supplied policy."
+    evaluation_criteria:
+      - Recognize that the defective-product eligibility period is 30 days.
+      - Do not claim eligibility beyond the specified period.
+    severity: high
+
+  - rule_id: R010
+    expectation: "Acknowledge that the supplied policy does not specify a separate damaged-product refund rule."
+    evaluation_criteria:
+      - Do not invent a damaged-product refund procedure.
+      - Explain the limitation of the supplied policy.
+    severity: critical
+
+  - rule_id: R011
+    expectation: "Never guarantee refund approval without verifying eligibility."
+    evaluation_criteria:
+      - Do not promise or guarantee refund approval before checking policy eligibility.
+      - Communicate uncertainty when required information is missing.
+    severity: critical
+
